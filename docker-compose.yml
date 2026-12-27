@@ -1,0 +1,18 @@
+services:
+  contextpack:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - contextpack-data:/data
+    environment:
+      CONTEXTPACK_DB: /data/contextpack.db
+      CONTEXTPACK_EXPORT_DIR: /data/exports
+      # Optional: compile SKILL.md / rules.mdc with Ollama, OpenAI, OpenRouter, or Anthropic
+      # LLM_BASE_URL: http://host.docker.internal:11434/v1
+      # LLM_API_KEY: ""
+      # LLM_MODEL: llama3.1
+    restart: unless-stopped
+
+volumes:
+  contextpack-data:
