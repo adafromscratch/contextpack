@@ -26,7 +26,7 @@ Zero login. Zero Supabase. Zero Stripe. Zero credits. One portable SQLite file (
 Requires **Node.js `>=22.13`**.
 
 ```sh
-git clone https://github.com/<USER>/contextpack.git
+git clone https://github.com/adafromscratch/contextpack.git
 cd contextpack
 npm install
 npm run dev
@@ -96,4 +96,4 @@ npm run build
 
 ## License
 
-MIT
+MIT · Built by [Ada from Scratch](https://www.youtube.com/@adafromscratch)
