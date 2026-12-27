@@ -67,6 +67,26 @@ export function tokenLabel({ raw_tokens: raw, cleaned_tokens: clean }: Pick<Entr
   return `${number.format(raw)} → ${number.format(clean)} tokens (${delta > 0 ? "+" : ""}${delta}%)`;
 }
 
+import { truncate } from "./tokens";
+
+export function sliceSource(
+  markdown: string,
+  opts: { section?: string; codeOnly?: boolean; skipFrontmatter?: boolean; maxTokens?: number }
+): string {
+  let content = markdown;
+  if (opts.section) {
+    const matched = extractSection(content, opts.section);
+    if (!matched) return "";
+    content = matched;
+  }
+  if (opts.codeOnly) {
+    content = codePreview(content).preview;
+  } else if (opts.skipFrontmatter && !opts.section) {
+    content = withoutFrontmatter(content);
+  }
+  return truncate(content, opts.maxTokens);
+}
+
 export const clients = ["Cursor", "Claude Code", "Streamable HTTP"] as const;
 export type Client = typeof clients[number];
 

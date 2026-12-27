@@ -8,11 +8,13 @@ export function defaultExportDir() {
 }
 
 function safeName(title: string) {
-  return title
+  const cleaned = title
     .replace(/[<>:"/\\|?*\x00-\x1f]/g, " ")
     .replace(/\s+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "source";
+    .replace(/^[.-]+|[.-]+$/g, "")
+    .slice(0, 80);
+  if (!cleaned || cleaned === "." || cleaned === "..") return "source";
+  return cleaned;
 }
 
 export function resolveExportTarget(baseDir: string, relativeFile: string): string {

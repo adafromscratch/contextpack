@@ -49,7 +49,17 @@ export function failure(error: unknown) {
   return new Problem(500, "Could not complete the request.");
 }
 
-export async function endpoint(run: () => Promise<Response>) {
+function checkHost(request: Request) {
+  const rawHost = request.headers.get("host");
+  if (!rawHost) return;
+  const hostname = rawHost.replace(/:\d+$/, "").toLowerCase();
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  if (["localhost", "127.0.0.1", "[::1]"].includes(hostname)) return;
+  if (configured && URL.canParse(configured) && new URL(configured).hostname.toLowerCase() === hostname) return;
+  throw new Problem(403, "Invalid host.");
+}
+
+export async function endpoint(run: (req?: Request) => Promise<Response>) {
   try {
     const response = await run();
     response.headers.set("Cache-Control", "private, no-store");
@@ -61,3 +71,5 @@ export async function endpoint(run: () => Promise<Response>) {
     } });
   }
 }
+
+export { checkHost };

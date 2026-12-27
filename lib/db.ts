@@ -248,9 +248,11 @@ export function updateSource(
   getDb()
     .prepare("UPDATE sources SET title = ?, folder_id = ?, updated_at = ? WHERE id = ?")
     .run(title, folderId, now, id);
-  const updated = getDb()
-    .prepare(`SELECT ${entryCols} FROM sources WHERE id = ?`)
-    .get(id) as Entry | undefined;
+  const updated = plain(
+    getDb()
+      .prepare(`SELECT ${entryCols} FROM sources WHERE id = ?`)
+      .get(id) as Entry | undefined
+  );
   return updated;
 }
 
@@ -259,9 +261,11 @@ export function deleteSource(id: string): boolean {
 }
 
 export function listSourcesInFolderWithContent(folderId: string): { id: string; title: string; markdown_content: string }[] {
-  return getDb()
-    .prepare("SELECT id, title, markdown_content FROM sources WHERE folder_id = ? ORDER BY created_at DESC")
-    .all(folderId) as { id: string; title: string; markdown_content: string }[];
+  return plainAll(
+    getDb()
+      .prepare("SELECT id, title, markdown_content FROM sources WHERE folder_id = ? ORDER BY created_at DESC")
+      .all(folderId) as { id: string; title: string; markdown_content: string }[]
+  );
 }
 
 function toFtsQuery(raw: string): string {
@@ -269,7 +273,8 @@ function toFtsQuery(raw: string): string {
     .trim()
     .replace(/[^\p{L}\p{N}_-]+/gu, " ")
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .slice(0, 20);
   return terms.map(t => `"${t}"*`).join(" AND ");
 }
 
@@ -291,16 +296,18 @@ export function searchSources(
     params.push(opts.sourceType);
   }
   params.push(limit);
-  return getDb()
-    .prepare(
-      `SELECT ${entryCols.split(",").map(c => "s." + c.trim()).join(", ")}
-       FROM sources_fts
-       JOIN sources s ON s.rowid = sources_fts.rowid
-       WHERE ${where.join(" AND ")}
-       ORDER BY bm25(sources_fts, 10.0, 4.0, 1.0), s.created_at DESC
-       LIMIT ?`
-    )
-    .all(...params) as Entry[];
+  return plainAll(
+    getDb()
+      .prepare(
+        `SELECT ${entryCols.split(",").map(c => "s." + c.trim()).join(", ")}
+         FROM sources_fts
+         JOIN sources s ON s.rowid = sources_fts.rowid
+         WHERE ${where.join(" AND ")}
+         ORDER BY bm25(sources_fts, 10.0, 4.0, 1.0), s.created_at DESC
+         LIMIT ?`
+      )
+      .all(...params) as Entry[]
+  );
 }
 
 // Compiled skills
@@ -332,9 +339,11 @@ export function upsertCompiledSkill(input: {
          updated_at = excluded.updated_at`
     )
     .run(id, input.source_id, input.format, input.content, input.token_count, now, now);
-  return getDb()
-    .prepare(
-      "SELECT id, source_id, format, content, token_count, created_at, updated_at FROM compiled_skills WHERE source_id = ? AND format = ?"
-    )
-    .get(input.source_id, input.format) as CompiledSkill;
+  return plain(
+    getDb()
+      .prepare(
+        "SELECT id, source_id, format, content, token_count, created_at, updated_at FROM compiled_skills WHERE source_id = ? AND format = ?"
+      )
+      .get(input.source_id, input.format) as CompiledSkill
+  )!;
 }

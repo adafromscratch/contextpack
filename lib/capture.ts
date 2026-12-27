@@ -25,7 +25,11 @@ async function video(id: string, mode: Mode) {
   try {
     const [segments, metadata] = await Promise.all([
       getTranscript(),
-      fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url), { signal })
+      fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(url), {
+        signal,
+        redirect: "error",
+        cache: "no-store",
+      })
         .then(async r => (r.ok ? ((await r.json()) as { title?: string }).title : null))
         .catch(() => null),
     ]);

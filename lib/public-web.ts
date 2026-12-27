@@ -50,7 +50,10 @@ export async function fetchArticle(input: string) {
       let size = 0;
       for await (const chunk of response as AsyncIterable<Buffer>) {
         size += chunk.length;
-        if (size > limit) throw new Problem(413, "Page exceeds the 2 MB limit.");
+        if (size > limit) {
+          response.destroy();
+          throw new Problem(413, "Page exceeds the 2 MB limit.");
+        }
         chunks.push(chunk);
       }
       return { html: Buffer.concat(chunks).toString("utf8"), url: url.href };
