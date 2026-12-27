@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { deleteSource, getFolder, getSourceById, updateSource } from "@/lib/db";
-import { body, endpoint, Problem } from "@/lib/http";
+import { body, checkLocalOrigin, endpoint, Problem } from "@/lib/http";
 import { previewBudgets } from "@/lib/tokens";
 
 const uuid = z.uuid();
@@ -26,6 +26,7 @@ export function GET(req: Request, { params }: { params: Promise<{ id: string }> 
 
 export function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid source ID.");
     const patch = await body(req, patchInput);
@@ -38,8 +39,9 @@ export function PATCH(req: Request, { params }: { params: Promise<{ id: string }
   });
 }
 
-export function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid source ID.");
     if (!deleteSource(id)) throw new Problem(404, "Source not found.");

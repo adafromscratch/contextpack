@@ -25,6 +25,9 @@ COPY --from=builder /app/next.config.ts ./next.config.ts
 COPY --from=builder /app/bin ./bin
 COPY --from=builder /app/lib ./lib
 
+RUN mkdir -p /data/exports && chown -R node:node /data /app
+USER node
+
 VOLUME ["/data"]
 EXPOSE 3000
 CMD ["npm", "run", "start"]

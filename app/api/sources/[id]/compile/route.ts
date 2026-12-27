@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { compile } from "@/lib/compile";
-import { body, endpoint, Problem } from "@/lib/http";
+import { body, checkLocalOrigin, endpoint, Problem } from "@/lib/http";
 import { format } from "@/lib/schema";
 
 export const maxDuration = 60;
@@ -9,6 +9,7 @@ const compileInput = z.strictObject({ format });
 
 export function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid source ID.");
     const { format: target } = await body(req, compileInput);

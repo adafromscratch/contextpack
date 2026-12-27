@@ -16,11 +16,23 @@ export function checkOrigin(request: Request) {
     throw new Problem(403, "Invalid origin.");
 }
 
-export async function body<T>(req: Request, schema: z.ZodType<T>) {
+export function checkLocalOrigin(request: Request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return;
+  const host = request.headers.get("host");
+  try {
+    const parsed = new URL(origin);
+    if (host && parsed.host === host) return;
+    if (["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname)) return;
+  } catch {}
+  throw new Problem(403, "Invalid origin.");
+}
+
+export async function body<T>(req: Request, schema: z.ZodType<T>, maxBytes = 8192) {
   if (req.headers.get("content-type")?.split(";")[0] !== "application/json")
     throw new Problem(415, "Expected JSON.");
   const text = await req.text();
-  if (text.length > 8192) throw new Problem(413, "Request too large.");
+  if (Buffer.byteLength(text, "utf8") > maxBytes) throw new Problem(413, "Request too large.");
   try { return schema.parse(JSON.parse(text)); }
   catch { throw new Problem(400, "Check the request fields and try again."); }
 }

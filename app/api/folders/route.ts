@@ -1,5 +1,5 @@
 import { listFolders, createFolder } from "@/lib/db";
-import { body, endpoint } from "@/lib/http";
+import { body, checkLocalOrigin, endpoint } from "@/lib/http";
 import { folderName } from "@/lib/schema";
 import { z } from "zod";
 
@@ -11,6 +11,7 @@ export function GET() {
 
 export function POST(req: Request) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { name } = await body(req, createInput);
     return Response.json(createFolder(name), { status: 201 });
   });

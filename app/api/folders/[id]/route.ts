@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { deleteFolder, renameFolder } from "@/lib/db";
-import { body, endpoint, Problem } from "@/lib/http";
+import { body, checkLocalOrigin, endpoint, Problem } from "@/lib/http";
 import { folderName } from "@/lib/schema";
 
 const patchInput = z.strictObject({ name: folderName });
@@ -8,6 +8,7 @@ const uuid = z.uuid();
 
 export function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid folder ID.");
     const { name } = await body(req, patchInput);
@@ -17,8 +18,9 @@ export function PATCH(req: Request, { params }: { params: Promise<{ id: string }
   });
 }
 
-export function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid folder ID.");
     if (!deleteFolder(id)) throw new Problem(404, "Folder not found.");

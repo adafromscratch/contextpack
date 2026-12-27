@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { getSourceById, listCompiledSkills } from "@/lib/db";
 import { defaultExportDir, suggestMarkdownPath, suggestSkillPath, writeFileToDisk } from "@/lib/disk";
-import { body, endpoint, Problem } from "@/lib/http";
+import { body, checkLocalOrigin, endpoint, Problem } from "@/lib/http";
 import { format } from "@/lib/schema";
 
 const uuid = z.uuid();
@@ -13,6 +13,7 @@ const input = z.strictObject({
 
 export function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   return endpoint(async () => {
+    checkLocalOrigin(req);
     const { id } = await params;
     if (!uuid.safeParse(id).success) throw new Problem(400, "Invalid source ID.");
     const source = getSourceById(id);

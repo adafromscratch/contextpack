@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { Problem } from "./http";
@@ -33,7 +33,22 @@ export function writeFileToDisk(opts: {
 }): { path: string; bytes: number } {
   const root = opts.baseDir?.trim() || defaultExportDir();
   const target = resolveExportTarget(root, opts.fileName);
-  mkdirSync(dirname(target), { recursive: true });
+  const parent = dirname(target);
+  mkdirSync(parent, { recursive: true });
+  // Guard against symlinks inside baseDir escaping outside the target directory.
+  const realRoot = realpathSync(resolve(root));
+  const realParent = realpathSync(parent);
+  const relParent = relative(realRoot, realParent);
+  if (relParent.startsWith("..") || isAbsolute(relParent)) {
+    throw new Problem(400, "Export directory resolves outside target root.");
+  }
+  if (existsSync(target)) {
+    const realTarget = realpathSync(target);
+    const relTarget = relative(realRoot, realTarget);
+    if (relTarget.startsWith("..") || isAbsolute(relTarget)) {
+      throw new Problem(400, "Target file is a symlink escaping target root.");
+    }
+  }
   writeFileSync(target, opts.content, "utf8");
   return { path: target, bytes: Buffer.byteLength(opts.content, "utf8") };
 }
