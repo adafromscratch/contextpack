@@ -6,15 +6,19 @@
 
 Local-first · Built-in SQLite + FTS5 · 4-tool `stdio` MCP server · Zero login, zero credits
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](LICENSE)
-[![Node >=22.13](https://img.shields.io/badge/node-%3E%3D22.13-111111?style=flat-square)](package.json)
-[![SQLite FTS5](https://img.shields.io/badge/db-node%3Asqlite%20%2B%20FTS5-111111?style=flat-square)](#architecture)
-[![MCP Ready](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-111111?style=flat-square)](#mcp-setup-cursor--claude-code)
-[![YouTube](https://img.shields.io/badge/YouTube-%40adafromscratch-111111?style=flat-square)](https://www.youtube.com/@adafromscratch)
+[![License: MIT](https://img.shields.io/badge/License-MIT-3b82f6?style=for-the-badge)](LICENSE)
+[![Node >=22.13](https://img.shields.io/badge/Node-%3E%3D22.13-339933?style=for-the-badge&logo=node.js&logoColor=white)](package.json)
+[![SQLite FTS5](https://img.shields.io/badge/SQLite-FTS5-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](#architecture)
+[![MCP Ready](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-10b981?style=for-the-badge)](#mcp-setup-cursor--claude-code)
+[![YouTube](https://img.shields.io/badge/YouTube-%40adafromscratch-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@adafromscratch)
 
 <br />
 
 <img src="docs/hero.jpg" alt="ContextPack workflow: HTML and video trimmed through a prism into SKILL.md and Markdown over MCP" width="100%" />
+
+<br /><br />
+
+<img src="docs/app.png" alt="ContextPack local-first desktop workspace showing token savings, SQLite FTS5 guide, and Agent Preview" width="100%" />
 
 </div>
 

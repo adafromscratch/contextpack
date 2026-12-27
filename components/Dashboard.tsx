@@ -49,14 +49,22 @@ type Meta = {
 const labels: Record<Mode, string> = { full: "Full", compact: "Compact", code_only: "Code Only" };
 const formatNum = new Intl.NumberFormat("en-US");
 
-export default function Dashboard() {
-  const [folders, setFolders] = useState<Folder[]>([]);
-  const [entries, setEntries] = useState<Entry[]>([]);
-  const [loaded, setLoaded] = useState(false);
+export default function Dashboard({
+  initialFolders = [],
+  initialEntries = [],
+  initialDocument,
+}: {
+  initialFolders?: Folder[];
+  initialEntries?: Entry[];
+  initialDocument?: Source;
+}) {
+  const [folders, setFolders] = useState<Folder[]>(initialFolders);
+  const [entries, setEntries] = useState<Entry[]>(initialEntries);
+  const [loaded, setLoaded] = useState(true);
   const [meta, setMeta] = useState<Meta>();
   const [folder, setFolder] = useState<string>();
-  const [selected, setSelected] = useState<string>();
-  const [document, setDocument] = useState<Source>();
+  const [selected, setSelected] = useState<string | undefined>(initialDocument?.id);
+  const [document, setDocument] = useState<Source | undefined>(initialDocument);
   const [query, setQuery] = useState("");
   const [url, setUrl] = useState("");
   const [captureMode, setMode] = useState<Mode>("full");
