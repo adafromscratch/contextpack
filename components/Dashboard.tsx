@@ -514,48 +514,58 @@ export default function Dashboard({
               </label>
 
               {folder && (
-                <div className="flex items-center gap-1">
-                  <Button variant="outline" size="sm" className="flex-1 justify-start" asChild>
-                    <a href={`/api/folders/${folder}/export`} download>
-                      <Download className="h-3 w-3" />
-                      Export .zip
-                    </a>
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    title="Rename folder"
-                    aria-label="Rename folder"
-                    disabled={busy}
-                    onClick={() => open("renameFolder")}
-                  >
-                    <Pencil className="h-3 w-3" />
-                  </Button>
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    title="Delete folder"
-                    aria-label="Delete folder"
-                    disabled={busy}
-                    onClick={async () => {
-                      if (!confirm(`Delete folder "${title}"? Sources will remain unfiled.`)) return;
-                      setBusy(true);
-                      try {
-                        await request(`/api/folders/${folder}`, undefined, "DELETE");
-                        toast.success("Folder deleted");
-                        chooseFolder();
-                        await refresh();
-                      } catch (e) {
-                        const message = (e as Error).message;
-                        notify(message);
-                        toast.error(message);
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </Button>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1">
+                    <Button variant="outline" size="sm" className="flex-1 justify-start" asChild>
+                      <a href={`/api/folders/${folder}/export`} download>
+                        <Download className="h-3 w-3" />
+                        Export .zip
+                      </a>
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      title="Rename folder"
+                      aria-label="Rename folder"
+                      disabled={busy}
+                      onClick={() => open("renameFolder")}
+                    >
+                      <Pencil className="h-3 w-3" />
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      size="icon"
+                      title="Delete folder"
+                      aria-label="Delete folder"
+                      disabled={busy}
+                      onClick={async () => {
+                        if (!confirm(`Delete folder "${title}"? Sources will remain unfiled.`)) return;
+                        setBusy(true);
+                        try {
+                          await request(`/api/folders/${folder}`, undefined, "DELETE");
+                          toast.success("Folder deleted");
+                          chooseFolder();
+                          await refresh();
+                        } catch (e) {
+                          const message = (e as Error).message;
+                          notify(message);
+                          toast.error(message);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    <Button variant="ghost" size="sm" className="h-6 justify-center font-mono text-[10.5px]" asChild>
+                      <a href={`/api/llms?folder=${folder}`} download>llms.txt</a>
+                    </Button>
+                    <Button variant="ghost" size="sm" className="h-6 justify-center font-mono text-[10.5px]" asChild>
+                      <a href={`/api/llms?folder=${folder}&full=1`} download>llms-full.txt</a>
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
@@ -693,6 +703,20 @@ export default function Dashboard({
             <CommandItem onSelect={() => { setPaletteOpen(false); open("folder"); }}>
               <FolderPlus />
               <span>New folder</span>
+            </CommandItem>
+            <CommandItem onSelect={() => {
+              setPaletteOpen(false);
+              window.location.href = folder ? `/api/llms?folder=${folder}` : "/api/llms";
+            }}>
+              <Download />
+              <span>Download llms.txt</span>
+            </CommandItem>
+            <CommandItem onSelect={() => {
+              setPaletteOpen(false);
+              window.location.href = folder ? `/api/llms?folder=${folder}&full=1` : "/api/llms?full=1";
+            }}>
+              <Download />
+              <span>Download llms-full.txt</span>
             </CommandItem>
           </CommandGroup>
           {folders.length > 0 && (

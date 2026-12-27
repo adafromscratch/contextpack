@@ -107,6 +107,8 @@ npm run cli -- list
 npm run cli -- search "migrations"
 npm run cli -- get <id> --section "Usage" --max-tokens 512
 npm run cli -- get <id> --code-only
+npm run cli -- export-llms --folder Docs > llms.txt
+npm run cli -- export-llms --full --folder Docs > llms-full.txt
 npm run cli -- mcp
 ```
 
@@ -142,7 +144,7 @@ LLM_MODEL=llama3.1
 - **Agent Preview:** Inspect exact `128 / 512 / 1024` token MCP prefixes and `Code Only` output before feeding an agent.
 - **Direct disk export:** Write Markdown or compiled skills straight to a project repo or Obsidian vault (with path-traversal protection).
 - **Keyboard-first UI:** Monochrome workspace (Radix UI + Tailwind v4), `⌘K` command palette (`cmdk`), `/` search, collapsible sidebar, and toast feedback (`sonner`).
-- **Folder ZIP export:** Stream all saved Markdown in a folder with intact YAML frontmatter.
+- **Folder ZIP & `llms.txt` export:** Stream a folder as `.zip`, or download a lightweight `llms.txt` index / concatenated `llms-full.txt` directly from any folder or `⌘K`.
 
 ---
 

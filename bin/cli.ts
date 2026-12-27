@@ -2,6 +2,7 @@
 import { capture } from "../lib/capture";
 import { getFolder, getSourceById, listSources, searchSources } from "../lib/db";
 import { serveStdio } from "../lib/mcp";
+import { buildLlmsFullTxt, buildLlmsTxt } from "../lib/llms";
 import { codePreview, extractSection, tokenLabel, withoutFrontmatter } from "../lib/preview";
 import { mode } from "../lib/schema";
 import { truncate } from "../lib/tokens";
@@ -20,6 +21,7 @@ Commands:
   list [--folder <name|id>]
   search <query> [--limit <n>] [--folder <name|id>]
   get <id> [--section <heading>] [--code-only] [--skip-frontmatter] [--max-tokens <n>]
+  export-llms [--full] [--folder <name|id>]
   mcp                     Run MCP server over stdio (for Cursor / Claude Code)
 `);
 }
@@ -109,6 +111,21 @@ async function main() {
     const maxTokensArg = flag(rest, "--max-tokens");
     const maxTokens = maxTokensArg ? Number(maxTokensArg) : undefined;
     process.stdout.write(truncate(content, maxTokens && Number.isFinite(maxTokens) ? maxTokens : undefined) + "\n");
+    return;
+  }
+
+  if (cmd === "export-llms") {
+    const folderArg = flag(rest, "--folder");
+    const folder = folderArg ? getFolder(folderArg) : undefined;
+    if (folderArg && !folder) throw new Error(`Folder not found: ${folderArg}`);
+    const heading = folder ? folder.name : "ContextPack Library";
+    const entries = listSources(folder?.id);
+    if (rest.includes("--full")) {
+      const fullSources = entries.map(e => getSourceById(e.id)).filter((s): s is NonNullable<typeof s> => Boolean(s));
+      process.stdout.write(buildLlmsFullTxt(heading, fullSources));
+    } else {
+      process.stdout.write(buildLlmsTxt(heading, entries));
+    }
     return;
   }
 

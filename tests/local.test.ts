@@ -174,3 +174,23 @@ test("transcriptWithTimestamps preserves timestamps cleanly", () => {
   );
   assert.match(out, /\[00:00\]/);
 });
+
+test("llms.txt and llms-full.txt generators produce concise index and clean concatenated markdown", async () => {
+  const { buildLlmsTxt, buildLlmsFullTxt } = await import("../lib/llms");
+  resetDbForTest(openMemoryDb());
+  const { source } = await capture({
+    title: "FTS5 Guide",
+    raw: "# FTS5\n\nFast local search.",
+    url: "https://example.org/fts5",
+    mode: "full",
+  });
+  const index = buildLlmsTxt("Docs", [source]);
+  assert.match(index, /^# Docs/m);
+  assert.match(index, /\[FTS5 Guide\]\(https:\/\/example\.org\/fts5\)/);
+  assert.match(index, /tok\):/);
+
+  const full = buildLlmsFullTxt("Docs", [source]);
+  assert.match(full, /^# FTS5 Guide/m);
+  assert.match(full, /Fast local search\./);
+  assert.doesNotMatch(full, /^tags:/m);
+});
